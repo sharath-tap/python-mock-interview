@@ -442,9 +442,13 @@ h1.t{font-family:var(--serif);font-size:40px;font-weight:400;letter-spacing:-1px
 .stat div{font-size:13.5px;color:var(--ash)}
 .stat b{display:block;font-family:var(--serif);font-size:23px;color:var(--ink);font-weight:400}
 .tabs{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--hair);
- padding:14px 0;margin-top:26px}
+ padding:10px 0;margin-top:26px}
+/* the sticky bar is two rows of tabs plus the filter row - every anchor target has to
+   clear it, or a jump link lands underneath it. --stick is kept in sync by the script. */
+html{scroll-padding-top:calc(var(--stick,150px) + 14px)}
+h2.sec,.topic{scroll-margin-top:calc(var(--stick,150px) + 14px)}
 .tabsin{max-width:980px;margin:0 auto;padding:0 28px;display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{font:inherit;font-size:14.5px;font-weight:500;padding:7px 15px;border:1px solid var(--hair);
+.tabs button{font:inherit;font-size:14.5px;font-weight:500;padding:6px 13px;border:1px solid var(--hair);
  border-radius:9999px;background:none;color:var(--slate);cursor:pointer;display:flex;gap:7px;align-items:center}
 .tabs button span{font-size:11.5px;color:var(--ash);font-variant-numeric:tabular-nums}
 .tabs button:hover{border-color:var(--sienna);color:var(--ink)}
@@ -502,11 +506,11 @@ html[data-theme="dark"] .pill.lv-I{color:#9dbde4;background:#17222f}
 html[data-theme="dark"] .pill.lv-H{color:#e5a184;background:#2d1d16}
 .oneword{font-family:var(--serif);font-size:27px;line-height:1.15;color:var(--ink);margin-bottom:9px}
 .onewhy{font-size:15.5px;line-height:1.62;color:var(--slate)}
-.filt{padding-top:11px;margin-top:11px;border-top:1px solid var(--hair);gap:5px;align-items:center}
+.filt{padding-top:9px;margin-top:9px;border-top:1px solid var(--hair);gap:5px;align-items:center}
 .filt .fl{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;
  text-transform:uppercase;color:var(--ash);margin-right:3px}
 .filt .fl:not(:first-child){margin-left:14px}
-.filt button{font-size:13px;padding:4px 11px}
+.filt button{font-size:13px;padding:3px 10px}
 .filt .cnt{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ash)}
 @media(max-width:640px){.filt .cnt{display:none}.filt .fl:not(:first-child){margin-left:6px}}
 footer.ft{border-top:1px solid var(--hair);margin-top:52px;padding:22px 0 64px;color:var(--ash);font-size:14px}
@@ -3333,7 +3337,7 @@ ax.set_ylabel('People')</code></pre>
   if(hash) history.replaceState(null,'','#'+id);
   if(window.__af) window.__af();
  }
- tabs.forEach(function(b){b.onclick=function(){show(b.dataset.go,true);window.scrollTo(0,0);};});
+ tabs.forEach(function(b){b.onclick=function(){show(b.dataset.go,true);window.scrollTo(0,0);syncStick();};});
 
  var F={lvl:'',kind:''};
  var fbtns=[].slice.call(document.querySelectorAll('.filt button'));
@@ -3357,12 +3361,26 @@ ax.set_ylabel('People')</code></pre>
  }
  fbtns.forEach(function(b){b.onclick=function(){F[b.dataset.g]=b.dataset.v;applyFilter();};});
  window.__af=applyFilter;
+ function syncStick(){
+  var t=document.querySelector('.tabs');
+  if(t) document.documentElement.style.setProperty('--stick', t.offsetHeight+'px');
+ }
+ syncStick();
+ window.addEventListener('resize', syncStick);
+
  var ids=panes.map(function(p){return p.id;});
- var h=location.hash.slice(1).split('-')[0], start=ids[0];
+ var raw=location.hash.slice(1), h=raw.split('-')[0], start=ids[0];
  if(ids.indexOf(h)>=0) start=h;
  else{try{var v=localStorage.getItem('iv-topic'); if(ids.indexOf(v)>=0) start=v;}catch(e){}}
  show(start,false);
  applyFilter();
+ syncStick();
+ // the browser scrolls to the hash before this runs, while every pane is still display:none,
+ // so it lands in the wrong place. Put it right now that the pane is open.
+ if(raw && ids.indexOf(raw)>=0){ window.scrollTo(0,0); }
+ else if(raw){ var el=document.getElementById(raw);
+               if(el) setTimeout(function(){ el.scrollIntoView(); }, 0);
+               else window.scrollTo(0,0); }
  var m=['auto','light','dark'],i=0;
  try{var t=localStorage.getItem('steep-theme'); if(t) i=m.indexOf(t);}catch(e){}
  if(i<0)i=0;
